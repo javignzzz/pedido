@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedido de frutas, verduras y legumbres</title>
+<meta name="description" content="Arma tu pedido de frutas, verduras y legumbres y descárgalo en Word para poner precios e imprimir.">
+<meta name="theme-color" content="#cfe8d5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#fdf9f5;--card:#ffffff;--ink:#33413a;--mute:#66736b;--line:#e8e0d8;--head:#cfe8d5;--deep:#4f7d63;
+--acc:#f9bfa9;--acc-ink:#4a2418;
+--c-frutas:#ffe0d3;--c-verduras:#d9efda;--c-legumbres:#fbecb8;--c-hierbas:#e5dcf6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+button,input,select{font:inherit;color:inherit}
+header{background:var(--head);padding:22px max(4vw,16px) 16px}
+.top{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(28px,5vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 4px;text-wrap:balance}
+.sub{margin:0 0 16px;color:#45594d;font-size:16px}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+.search input{flex:1 1 220px;height:48px;border-radius:12px;border:0;padding:0 14px;font-size:16px;background:#fff;color:#18231b}
+.btn{height:48px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.ghost{background:#b5dabf;color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tab{background:#e6f4e9;border:2px solid transparent;color:var(--ink);padding:8px 14px;min-height:44px;border-radius:22px;cursor:pointer;font-weight:600}
+.tab[aria-selected=true]{background:#fff;border-color:var(--deep)}
+main{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cat{font:600 22px/1.1 Fraunces,Georgia,serif;margin:18px 0 4px;grid-column:1/-1;background:var(--c);padding:12px 14px;border-radius:12px}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;transition:border-color .15s,background .15s}
+.item.on{border-color:var(--deep);background:var(--c)}
+.item label{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;grid-column:1/3}
+.item input[type=checkbox]{width:24px;height:24px;accent-color:var(--deep);flex:none;margin:0}
+.name{font-weight:600}
+.del{background:none;border:0;color:var(--mute);cursor:pointer;width:36px;height:36px;border-radius:8px;font-size:20px;line-height:1}
+.qty{grid-column:1/-1;display:none;gap:8px;align-items:center}
+.item.on .qty{display:flex}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.step button{width:44px;height:44px;border:0;background:none;font-size:20px;cursor:pointer}
+.step input{width:64px;height:44px;border:0;text-align:center;font-size:16px;background:none}
+.qty select{flex:1;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 8px;font-size:16px}
+.empty{color:var(--mute);padding:30px 0;text-align:center;grid-column:1/-1}
+.add{display:none;margin-top:22px;background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:14px;gap:8px;flex-wrap:wrap;align-items:center}
+.add.show{display:flex}
+.add input,.add select{height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.add input{flex:1 1 200px}
+.solid{background:#b5dabf;color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.08)}
+.bar .in{max-width:1240px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.count{flex:1;font-weight:600}.count small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.go{background:var(--acc);color:var(--acc-ink)}
+.go:disabled{opacity:.45;cursor:default}
+.sheet{position:fixed;inset:0;background:rgba(70,85,76,.5);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.show{display:flex}
+.panel{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(4vw,16px) calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:760px){.sheet{align-items:center}.panel{border-radius:20px}}
+.panel h2{font:700 28px/1.1 Fraunces,Georgia,serif;margin:0 0 12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.fields label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.fields input{height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.acts .btn{flex:1 1 160px}
+.line{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+[hidden]{display:none!important}
+.msg{min-height:22px;margin-top:10px;font-size:15px;color:var(--mute)}
+th.n{text-align:right}
+@media(max-width:600px){.bar .count{flex:1 0 100%}.bar .count small{display:none}.bar .go{flex:1}.sub{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.item{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <h1>Pedido de frutas, verduras y legumbres</h1>
+  <p class="sub">Marca los productos, elige cantidad y unidad, y al final descarga la lista en Word para poner precios e imprimir.</p>
+  <div class="search">
+    <input id="q" type="search" placeholder="Buscar producto…" aria-label="Buscar producto" autocomplete="off">
+    <button class="btn ghost" id="toggleAdd" type="button">+ Agregar producto</button>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+</div></header>
+<main>
+  <form class="add" id="addForm">
+    <input id="newName" placeholder="Nombre del producto" aria-label="Nombre del nuevo producto" maxlength="60" required>
+    <select id="newCat" aria-label="Categoría"><option>Frutas</option><option>Verduras</option><option>Legumbres</option><option>Hierbas y otros</option></select>
+    <button class="btn solid" type="submit">Agregar</button>
+  </form>
+  <div class="grid" id="grid"></div>
+</main>
+<div class="bar"><div class="in">
+  <div class="count" id="count">Ningún producto marcado<small>Toca un producto para marcarlo</small></div>
+  <button class="btn line" id="clear" type="button">Limpiar</button>
+  <button class="btn go" id="finish" type="button" disabled>Finalizar pedido</button>
+</div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sumT"><div class="panel">
+  <h2 id="sumT">Resumen del pedido</h2>
+  <div class="fields">
+    <label>Nombre (cliente o proveedor)<input id="who" maxlength="80" placeholder="Opcional"></label>
+    <label>Fecha<input id="date" type="date"></label>
+  </div>
+  <table><thead><tr><th>Producto</th><th class="n">Cantidad</th><th>Unidad</th></tr></thead><tbody id="sumBody"></tbody></table>
+  <div class="acts">
+    <button class="btn line" id="back" type="button">Seguir editando</button>
+    <button class="btn line" id="copy" type="button">Copiar lista</button>
+    <button class="btn solid" id="share" type="button" hidden>Compartir Word</button>
+    <button class="btn go" id="word" type="button">Descargar Word</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+</div></div>
+
+<script>
+{
+const UNITS=['kilo','unidad','caja','saco','paquete'];
+const BASE={
+ 'Frutas':[['Plátano','kilo'],['Manzana roja','kilo'],['Manzana verde','kilo'],['Pera','kilo'],['Naranja','kilo'],['Mandarina','kilo'],['Clementina','kilo'],['Limón','kilo'],['Pomelo','kilo'],['Palta hass','kilo'],['Frutilla','kilo'],['Uva','kilo'],['Durazno','kilo'],['Nectarín','kilo'],['Damasco','kilo'],['Ciruela','kilo'],['Cereza','kilo'],['Arándano','paquete'],['Frambuesa','paquete'],['Kiwi','kilo'],['Chirimoya','kilo'],['Lúcuma','kilo'],['Membrillo','kilo'],['Caqui','kilo'],['Granada','unidad'],['Tuna','kilo'],['Higo','kilo'],['Pepino dulce','kilo'],['Papaya','kilo'],['Sandía','unidad'],['Melón tuna','unidad'],['Melón calameño','unidad'],['Piña','unidad'],['Mango','unidad'],['Maracuyá','kilo']],
+ 'Verduras':[['Tomate','kilo'],['Papa','saco'],['Cebolla','kilo'],['Cebolla morada','kilo'],['Zanahoria','kilo'],['Lechuga escarola','unidad'],['Lechuga costina','unidad'],['Lechuga española','unidad'],['Repollo','unidad'],['Zapallo camote','kilo'],['Zapallo italiano','kilo'],['Choclo','unidad'],['Poroto verde','kilo'],['Poroto granado','kilo'],['Arveja','kilo'],['Haba','kilo'],['Pimentón rojo','kilo'],['Pimentón verde','kilo'],['Ají verde','kilo'],['Ajo','unidad'],['Pepino','unidad'],['Betarraga','kilo'],['Brócoli','unidad'],['Coliflor','unidad'],['Acelga','paquete'],['Espinaca','paquete'],['Apio','unidad'],['Puerro','unidad'],['Alcachofa','unidad'],['Espárrago','paquete'],['Rabanito','paquete'],['Camote','kilo'],['Berenjena','kilo'],['Champiñón','paquete'],['Cebollín','paquete']],
+ 'Legumbres':[['Lenteja','kilo'],['Lenteja roja','kilo'],['Garbanzo','kilo'],['Poroto negro','kilo'],['Poroto tórtola','kilo'],['Poroto hallado','kilo'],['Poroto coscorrón','kilo'],['Poroto bayo','kilo'],['Poroto blanco','kilo'],['Arveja partida','kilo'],['Chícharo','kilo'],['Haba seca','kilo'],['Soya','kilo']],
+ 'Hierbas y otros':[['Cilantro','paquete'],['Perejil','paquete'],['Albahaca','paquete'],['Menta','paquete'],['Orégano','paquete'],['Romero','paquete'],['Ciboulette','paquete'],['Jengibre','kilo'],['Ají cacho de cabra','kilo']]
+};
+const KEY='pedido-fv-cl-v1';
+let st={custom:[],removed:[],sel:{},tab:'Todos'};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const idOf=n=>n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-');
+function products(){
+  const out=[];
+  for(const c in BASE)for(const [n,u] of BASE[c])out.push({id:idOf(n),name:n,cat:c,unit:u,custom:false});
+  for(const p of st.custom)out.push({...p,custom:true});
+  return out.filter(p=>!st.removed.includes(p.id));
+}
+const $=id=>document.getElementById(id);
+const ORDER=Object.keys(BASE);
+const CATS=['Todos',...ORDER,'Marcados'];
+const colorOf=c=>`--c:var(--c-${c.split(' ')[0].toLowerCase()})`;
+function renderTabs(){
+  $('tabs').innerHTML=CATS.map(c=>`<button class="tab" role="tab" type="button" data-t="${c}" aria-selected="${st.tab===c}">${c}</button>`).join('');
+}
+function card(p){
+  const s=st.sel[p.id],on=!!s,unit=s?s.unit:p.unit,q=s?s.qty:1;
+  return `<div class="item${on?' on':''}" data-id="${p.id}" style="${colorOf(p.cat)}">
+   <label><input type="checkbox" ${on?'checked':''} data-a="tog"><span class="name">${esc(p.name)}</span></label>
+   <button class="del" type="button" data-a="del" aria-label="Quitar ${esc(p.name)} del listado" title="Quitar del listado">×</button>
+   <div class="qty"><div class="step"><button type="button" data-a="dec" aria-label="Menos">−</button><input inputmode="decimal" data-a="qty" value="${fmt(q)}" aria-label="Cantidad de ${esc(p.name)}"><button type="button" data-a="inc" aria-label="Más">+</button></div>
+   <select data-a="unit" aria-label="Unidad de ${esc(p.name)}">${UNITS.map(u=>`<option${u===unit?' selected':''}>${u}</option>`).join('')}</select></div></div>`;
+}
+function renderGrid(){
+  const q=idOf($('q').value.trim());let list=products();
+  if(q)list=list.filter(p=>p.id.includes(q));
+  if(st.tab==='Marcados')list=list.filter(p=>st.sel[p.id]);
+  else if(st.tab!=='Todos')list=list.filter(p=>p.cat===st.tab);
+  let h='';
+  if(!list.length)h=`<div class="empty">${st.tab==='Marcados'?'Aún no has marcado productos.':'No hay productos con ese nombre. Puedes agregarlo con “+ Agregar producto”.'}</div>`;
+  else for(const c of ORDER){
+    const g=list.filter(p=>p.cat===c);if(!g.length)continue;
+    if(st.tab==='Todos'||st.tab==='Marcados'||q)h+=`<h2 class="cat" style="${colorOf(c)}">${c}</h2>`;
+    h+=g.map(card).join('');
+  }
+  $('grid').innerHTML=h;
+}
+function chosen(){const all=products();return all.filter(p=>st.sel[p.id]).map(p=>({...p,...st.sel[p.id]})).sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat));}
+function renderBar(){
+  const n=chosen().length;
+  $('count').innerHTML=n?`${n} producto${n>1?'s':''} marcado${n>1?'s':''}<small>Revisa cantidades y finaliza</small>`:'Ningún producto marcado<small>Toca un producto para marcarlo</small>';
+  $('finish').disabled=!n;
+}
+function all(){renderTabs();renderGrid();renderBar();save();}
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>0?Math.round(x*100)/100:0};
+const fmt=x=>String(x).replace('.',',');
+
+$('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){st.tab=t.dataset.t;all();}});
+$('q').addEventListener('input',renderGrid);
+$('grid').addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;const it=el.closest('.item'),id=it.dataset.id,a=el.dataset.a;
+  const p=products().find(x=>x.id===id);
+  if(a==='tog'){if(el.checked)st.sel[id]={qty:1,unit:p.unit};else delete st.sel[id];all();}
+  else if(a==='inc'||a==='dec'){const s=st.sel[id],step=s.unit==='kilo'?0.5:1;s.qty=Math.max(step,Math.round((num(s.qty)+(a==='inc'?step:-step))*100)/100);it.querySelector('[data-a=qty]').value=fmt(s.qty);save();}
+  else if(a==='del'){if(p.custom)st.custom=st.custom.filter(x=>x.id!==id);else st.removed.push(id);delete st.sel[id];all();}
+});
+$('grid').addEventListener('change',e=>{
+  const el=e.target,it=el.closest('.item');if(!it)return;const s=st.sel[it.dataset.id];if(!s)return;
+  if(el.dataset.a==='unit')s.unit=el.value;
+  if(el.dataset.a==='qty'){s.qty=num(el.value)||1;el.value=fmt(s.qty);}
+  save();
+});
+$('toggleAdd').addEventListener('click',()=>{const f=$('addForm');f.classList.toggle('show');if(f.classList.contains('show'))$('newName').focus();});
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('newName').value.trim();if(!n)return;const id=idOf(n);
+  st.removed=st.removed.filter(x=>x!==id);
+  if(!products().some(p=>p.id===id))st.custom.push({id,name:n,cat:$('newCat').value,unit:'unidad'});
+  st.sel[id]=st.sel[id]||{qty:1,unit:'unidad'};$('newName').value='';$('q').value='';all();
+});
+$('clear').addEventListener('click',()=>{st.sel={};all();});
+
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const niceDate=v=>{if(!v)return '';const [y,m,d]=v.split('-');return `${d}/${m}/${y}`};
+$('finish').addEventListener('click',()=>{
+  const rows=chosen();
+  $('sumBody').innerHTML=rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${fmt(r.qty)}</td><td>${esc(r.unit)}</td></tr>`).join('');
+  if(!$('date').value)$('date').value=today();
+  $('msg').textContent='';$('sheet').classList.add('show');
+});
+$('back').addEventListener('click',()=>$('sheet').classList.remove('show'));
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').classList.remove('show');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList.remove('show');});
+
+$('copy').addEventListener('click',async()=>{
+  const rows=chosen(),who=$('who').value.trim();
+  const t=['PEDIDO DE FRUTAS, VERDURAS Y LEGUMBRES',who?'Nombre: '+who:'','Fecha: '+niceDate($('date').value),'',...rows.map(r=>`${r.name}: ${fmt(r.qty)} ${r.unit}`)].filter((l,i)=>l||i>2).join('\n');
+  try{await navigator.clipboard.writeText(t);$('msg').textContent='Lista copiada.';}catch(e){$('msg').textContent='No se pudo copiar en este navegador.';}
+});
+
+/* ---- Word (.docx) ---- */
+const x=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const run=(t,o={})=>`<w:r><w:rPr>${o.b?'<w:b/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}${o.sz?`<w:sz w:val="${o.sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
+const para=(c,o={})=>`<w:p><w:pPr><w:spacing w:before="${o.bf||0}" w:after="${o.af??80}"/>${o.jc?`<w:jc w:val="${o.jc}"/>`:''}</w:pPr>${c}</w:p>`;
+const W=[3600,1300,1300,1700,1730];
+const cell=(t,i,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${W[i]}" w:type="dxa"/>${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:vAlign w:val="center"/></w:tcPr>${para(t===''?'':run(t,o),{jc:o.jc,af:0})}</w:tc>`;
+const row=(cells,o={})=>`<w:tr><w:trPr><w:trHeight w:val="${o.h||440}"/>${o.hdr?'<w:tblHeader/>':''}</w:trPr>${cells.join('')}</w:tr>`;
+/* Los visores de celular ignoran el ancho de columna: esto deja espacio para escribir el precio. */
+const GAP='\u00a0'.repeat(24);
+function docXml(rows,who,date){
+  const hd=['Producto','Cantidad','Unidad','Precio unitario','Total'].map((t,i)=>cell(t,i,{b:1,fill:'CFE8D5',c:'33413A',jc:i&&i!==2?'right':undefined}));
+  let body=row(hd,{hdr:1});
+  const FILL={'Frutas':'FFE0D3','Verduras':'D9EFDA','Legumbres':'FBECB8','Hierbas y otros':'E5DCF6'};
+  let cat='';
+  for(const r of rows){
+    if(r.cat!==cat){cat=r.cat;body+=`<w:tr><w:trPr><w:trHeight w:val="360"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="9630" w:type="dxa"/><w:gridSpan w:val="5"/><w:shd w:val="clear" w:color="auto" w:fill="${FILL[cat]}"/></w:tcPr>${para(run(cat,{b:1}),{af:0})}</w:tc></w:tr>`;}
+    body+=row([cell(r.name,0),cell(fmt(r.qty),1,{jc:'right'}),cell(r.unit,2),cell(GAP,3),cell(GAP,4)]);
+  }
+  body+=row([cell('',0),cell('',1),cell('',2),cell('GRAN TOTAL',3,{b:1,jc:'right'}),cell('',4)],{h:560});
+  const b='w:val="single" w:sz="6" w:color="9AA89D"';
+  const tbl=`<w:tbl><w:tblPr><w:tblW w:w="9630" w:type="dxa"/><w:tblBorders><w:top ${b}/><w:left ${b}/><w:bottom ${b}/><w:right ${b}/><w:insideH ${b}/><w:insideV ${b}/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${body}</w:tbl>`;
+  const head=para(run('Pedido de frutas, verduras y legumbres',{b:1,sz:36,c:'4F7D63'}),{af:120})+
+    para(run('Nombre: ',{b:1})+run(who||'________________________________'))+
+    para(run('Fecha: ',{b:1})+run(date||'____ / ____ / ________'),{af:240});
+  const foot=para(run(`${rows.length} producto${rows.length>1?'s':''}`,{sz:18,c:'5B6A5E'}),{bf:200})+para(run('Observaciones: ______________________________________________________________'),{bf:200});
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${head}${tbl}${foot}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1000" w:right="1300" w:bottom="1000" w:left="1300" w:header="600" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+}
+const STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="es-CL"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>`;
+const MIME='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+/* Un .docx es un zip: se arma aquí mismo, sin librerías ni internet. */
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+const crc32=u=>{let c=0xFFFFFFFF;for(const v of u)c=CRC[(c^v)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){
+  const enc=new TextEncoder(),parts=[],dir=[];let off=0,dirLen=0;
+  for(const [name,text] of files){
+    const n=enc.encode(name),d=enc.encode(text);
+    const h=[20,0x800,0,0,0x21],sizes=[crc32(d),d.length,d.length];
+    const L=new DataView(new ArrayBuffer(30));L.setUint32(0,0x04034b50,true);
+    h.forEach((v,i)=>L.setUint16(4+i*2,v,true));sizes.forEach((v,i)=>L.setUint32(14+i*4,v,true));L.setUint16(26,n.length,true);
+    const C=new DataView(new ArrayBuffer(46));C.setUint32(0,0x02014b50,true);C.setUint16(4,20,true);
+    h.forEach((v,i)=>C.setUint16(6+i*2,v,true));sizes.forEach((v,i)=>C.setUint32(16+i*4,v,true));C.setUint16(28,n.length,true);C.setUint32(42,off,true);
+    parts.push(L.buffer,n,d);dir.push(C.buffer,n);off+=30+n.length+d.length;dirLen+=46+n.length;
+  }
+  const E=new DataView(new ArrayBuffer(22));E.setUint32(0,0x06054b50,true);E.setUint16(8,files.length,true);E.setUint16(10,files.length,true);E.setUint32(12,dirLen,true);E.setUint32(16,off,true);
+  return new Blob([...parts,...dir,E.buffer],{type:MIME});
+}
+function buildDocx(){
+  const rows=chosen(),files=[],z={file:(n,t)=>files.push([n,t])};
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('word/styles.xml',STYLES);
+  z.file('word/document.xml',docXml(rows,$('who').value.trim(),niceDate($('date').value)));
+  return zip(files);
+}
+const wordFile=()=>new File([buildDocx()],'pedido-'+($('date').value||today())+'.docx',{type:MIME});
+$('word').addEventListener('click',()=>{
+  try{
+    const f=wordFile(),a=document.createElement('a');
+    a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    $('msg').textContent='Listo: busca “'+f.name+'” en tus descargas. Si no aparece, abre esta página en Safari o Chrome'+($('share').hidden?'.':', o usa “Compartir Word”.');
+  }catch(e){$('msg').textContent='No se pudo crear el Word. Usa “Copiar lista” mientras tanto.';}
+});
+/* Celulares: menú nativo para enviar o guardar el archivo. Solo aparece si el navegador lo permite. */
+try{$('share').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'p.docx',{type:MIME})]}));}catch(e){}
+$('share').addEventListener('click',async()=>{
+  try{await navigator.share({files:[wordFile()]});$('msg').textContent='';}
+  catch(e){if(e.name!=='AbortError')$('msg').textContent='No se pudo compartir. Prueba con “Descargar Word”.';}
+});
+all();
+}
+</script>
+</body>
+</html>
