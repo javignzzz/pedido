@@ -117,7 +117,7 @@ th.n{text-align:right}
 
 <script>
 {
-const UNITS=['kilo','unidad','1/2 docena','1 docena','caja','saco','paquete'];
+const UNITS=['kilo','unidad','1/2 docena','docena','caja','saco','paquete'];
 const BASE={
  'Frutas':[['Plátano','kilo'],['Manzana roja','kilo'],['Manzana verde','kilo'],['Pera','kilo'],['Naranja','kilo'],['Mandarina','kilo'],['Clementina','kilo'],['Limón','kilo'],['Pomelo','kilo'],['Palta hass','kilo'],['Frutilla','kilo'],['Uva','kilo'],['Durazno','kilo'],['Nectarín','kilo'],['Damasco','kilo'],['Ciruela','kilo'],['Cereza','kilo'],['Arándano','paquete'],['Frambuesa','paquete'],['Kiwi','kilo'],['Chirimoya','kilo'],['Lúcuma','kilo'],['Membrillo','kilo'],['Caqui','kilo'],['Granada','unidad'],['Tuna','kilo'],['Higo','kilo'],['Pepino dulce','kilo'],['Papaya','kilo'],['Sandía','unidad'],['Melón tuna','unidad'],['Melón calameño','unidad'],['Piña','unidad'],['Mango','unidad'],['Maracuyá','kilo']],
  'Verduras':[['Tomate','kilo'],['Papa','saco'],['Cebolla','kilo'],['Cebolla morada','kilo'],['Zanahoria','kilo'],['Lechuga escarola','unidad'],['Lechuga costina','unidad'],['Lechuga española','unidad'],['Repollo','unidad'],['Zapallo camote','kilo'],['Zapallo italiano','kilo'],['Choclo','unidad'],['Poroto verde','kilo'],['Poroto granado','kilo'],['Arveja','kilo'],['Haba','kilo'],['Pimentón rojo','kilo'],['Pimentón verde','kilo'],['Ají verde','kilo'],['Ajo','unidad'],['Pepino','unidad'],['Betarraga','kilo'],['Brócoli','unidad'],['Coliflor','unidad'],['Acelga','paquete'],['Espinaca','paquete'],['Apio','unidad'],['Puerro','unidad'],['Alcachofa','unidad'],['Espárrago','paquete'],['Rabanito','paquete'],['Camote','kilo'],['Berenjena','kilo'],['Champiñón','paquete'],['Cebollín','paquete']],
@@ -127,6 +127,7 @@ const BASE={
 const KEY='pedido-fv-cl-v1';
 let st={custom:[],removed:[],sel:{},tab:'Todos'};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s)}catch(e){}
+for(const k in st.sel)if(st.sel[k].unit==='1 docena')st.sel[k].unit='docena';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const idOf=n=>n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-');
@@ -174,6 +175,13 @@ function renderBar(){
 function all(){renderTabs();renderGrid();renderBar();save();}
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>0?Math.round(x*100)/100:0};
 const fmt=x=>String(x).replace('.',',');
+const PLURAL={kilo:'kilos',unidad:'unidades',docena:'docenas',caja:'cajas',saco:'sacos',paquete:'paquetes'};
+/* Texto de cantidad y unidad: "2 docenas"; las medias docenas se suman (3 medias = "1 1/2 docenas"). */
+function shown({qty,unit}){
+  let t=fmt(qty);
+  if(unit==='1/2 docena'){unit='docena';const half=qty%2===1;qty/=2;t=half?(qty>1?Math.floor(qty)+' ':'')+'1/2':fmt(qty);}
+  return {qty:t,unit:qty>1?PLURAL[unit]:unit};
+}
 
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){st.tab=t.dataset.t;all();}});
 $('q').addEventListener('input',renderGrid);
@@ -203,7 +211,7 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 const niceDate=v=>{if(!v)return '';const [y,m,d]=v.split('-');return `${d}/${m}/${y}`};
 $('finish').addEventListener('click',()=>{
   const rows=chosen();
-  $('sumBody').innerHTML=rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${fmt(r.qty)}</td><td>${esc(r.unit)}</td></tr>`).join('');
+  $('sumBody').innerHTML=rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${shown(r).qty}</td><td>${esc(shown(r).unit)}</td></tr>`).join('');
   if(!$('date').value)$('date').value=today();
   $('msg').textContent='';$('sheet').classList.add('show');
 });
@@ -213,7 +221,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList
 
 $('copy').addEventListener('click',async()=>{
   const rows=chosen(),who=$('who').value.trim();
-  const t=['PEDIDO DE FRUTAS, VERDURAS Y LEGUMBRES',who?'Nombre: '+who:'','Fecha: '+niceDate($('date').value),'',...rows.map(r=>`${r.name}: ${fmt(r.qty)} ${r.unit}`)].filter((l,i)=>l||i>2).join('\n');
+  const t=['PEDIDO DE FRUTAS, VERDURAS Y LEGUMBRES',who?'Nombre: '+who:'','Fecha: '+niceDate($('date').value),'',...rows.map(r=>`${r.name}: ${shown(r).qty} ${shown(r).unit}`)].filter((l,i)=>l||i>2).join('\n');
   try{await navigator.clipboard.writeText(t);$('msg').textContent='Lista copiada.';}catch(e){$('msg').textContent='No se pudo copiar en este navegador.';}
 });
 
@@ -233,7 +241,7 @@ function docXml(rows,who,date){
   let cat='';
   for(const r of rows){
     if(r.cat!==cat){cat=r.cat;body+=`<w:tr><w:trPr><w:trHeight w:val="360"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="9630" w:type="dxa"/><w:gridSpan w:val="5"/><w:shd w:val="clear" w:color="auto" w:fill="${FILL[cat]}"/></w:tcPr>${para(run(cat,{b:1}),{af:0})}</w:tc></w:tr>`;}
-    body+=row([cell(r.name,0),cell(fmt(r.qty),1,{jc:'right'}),cell(r.unit,2),cell(GAP,3),cell(GAP,4)]);
+    body+=row([cell(r.name,0),cell(shown(r).qty,1,{jc:'right'}),cell(shown(r).unit,2),cell(GAP,3),cell(GAP,4)]);
   }
   body+=row([cell('',0),cell('',1),cell('',2),cell('GRAN TOTAL',3,{b:1,jc:'right'}),cell('',4)],{h:560});
   const b='w:val="single" w:sz="6" w:color="9AA89D"';
