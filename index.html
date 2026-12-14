@@ -6,8 +6,12 @@
 <title>Pedido de frutas, verduras y legumbres</title>
 <meta name="description" content="Arma tu pedido de frutas, verduras y legumbres y descárgalo en Word para poner precios e imprimir.">
 <meta name="theme-color" content="#cfe8d5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Pedido">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
 <style>
 :root{color-scheme:light;
 --bg:#fdf9f5;--card:#ffffff;--ink:#33413a;--mute:#66736b;--line:#e8e0d8;--head:#cfe8d5;--deep:#4f7d63;
@@ -83,6 +87,7 @@ th.n{text-align:right}
   <div class="search">
     <input id="q" type="search" placeholder="Buscar producto…" aria-label="Buscar producto" autocomplete="off">
     <button class="btn ghost" id="toggleAdd" type="button">+ Agregar producto</button>
+    <button class="btn ghost" id="install" type="button" hidden>Instalar app</button>
   </div>
   <div class="tabs" role="tablist" id="tabs"></div>
 </div></header>
@@ -294,11 +299,19 @@ $('word').addEventListener('click',()=>{
 });
 /* Celulares: menú nativo para enviar o guardar el archivo. Solo aparece si el navegador lo permite. */
 try{$('share').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'p.docx',{type:MIME})]}));}catch(e){}
+/* Instalada en iPhone, la descarga directa no es confiable: ahí se usa solo el menú para guardar o enviar. */
+if(navigator.standalone&&!$('share').hidden){$('word').hidden=true;$('share').textContent='Guardar o enviar Word';$('share').classList.replace('solid','go');}
 $('share').addEventListener('click',async()=>{
   try{await navigator.share({files:[wordFile()]});$('msg').textContent='';}
   catch(e){if(e.name!=='AbortError')$('msg').textContent='No se pudo compartir. Prueba con “Descargar Word”.';}
 });
 all();
+/* App instalable */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false;});
+addEventListener('appinstalled',()=>{$('install').hidden=true;});
+$('install').addEventListener('click',()=>{if(ask)ask.prompt();ask=null;$('install').hidden=true;});
 }
 </script>
 </body>

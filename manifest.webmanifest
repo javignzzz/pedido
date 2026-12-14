@@ -1,0 +1,17 @@
+{
+  "name": "Pedido de frutas, verduras y legumbres",
+  "short_name": "Pedido",
+  "description": "Arma tu pedido y descárgalo en Word para poner precios e imprimir.",
+  "lang": "es-CL",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf9f5",
+  "theme_color": "#cfe8d5",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
